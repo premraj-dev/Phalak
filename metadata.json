@@ -1,0 +1,6 @@
+{
+  "name": "Phalak",
+  "description": "Phalak (फलक) — Your shop's marketing friend. AI marketing banner studio for Indian shopkeepers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

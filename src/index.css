@@ -1,0 +1,259 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-primary: #1E4FD8;
+  --color-primary-hover: #1740B0;
+  --color-primary-tint: #E8EEFD;
+  --color-primary-fg: #FFFFFF;
+
+  --color-accent: #FF8A00;
+  --color-accent-hover: #E67A00;
+  --color-accent-fg: #1A1A1A;
+
+  --color-success: #12A150;
+  --color-success-tint: #E7F7EE;
+  --color-success-fg: #FFFFFF;
+
+  --color-error: #DC2626;
+  --color-error-tint: #FEE2E2;
+  --color-error-fg: #FFFFFF;
+
+  --color-warning: #F59E0B;
+  --color-warning-tint: #FEF3C7;
+  --color-warning-fg: #1A1A1A;
+
+  --color-bg: #F7F8FC;
+  --color-card: #FFFFFF;
+  --color-subtle: #EFF2F9;
+  --color-border: #E5E7EB;
+  --color-text: #111827;
+  --color-text-secondary: #6B7280;
+  --color-desktop-bg: #E6EAF4;
+}
+
+.dark {
+  --color-primary: #5B84F5;
+  --color-primary-hover: #4672EB;
+  --color-primary-tint: #1D2847;
+  --color-primary-fg: #0F1424;
+
+  --color-accent: #FFA033;
+  --color-accent-hover: #E68A1E;
+  --color-accent-fg: #1A1A1A;
+
+  --color-success: #12A150;
+  --color-success-tint: #122E24;
+  --color-success-fg: #FFFFFF;
+
+  --color-error: #DC2626;
+  --color-error-tint: #351924;
+  --color-error-fg: #FFFFFF;
+
+  --color-warning: #F59E0B;
+  --color-warning-tint: #332714;
+  --color-warning-fg: #1A1A1A;
+
+  --color-bg: #0F1424;
+  --color-card: #182036;
+  --color-subtle: #202944;
+  --color-border: #2A3350;
+  --color-text: #F3F4F6;
+  --color-text-secondary: #9CA3AF;
+  --color-desktop-bg: #080B14;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-tint: var(--color-primary-tint);
+  --color-primary-fg: var(--color-primary-fg);
+
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-fg: var(--color-accent-fg);
+
+  --color-success: var(--color-success);
+  --color-success-tint: var(--color-success-tint);
+  --color-success-fg: var(--color-success-fg);
+
+  --color-error: var(--color-error);
+  --color-error-tint: var(--color-error-tint);
+  --color-error-fg: var(--color-error-fg);
+
+  --color-warning: var(--color-warning);
+  --color-warning-tint: var(--color-warning-tint);
+  --color-warning-fg: var(--color-warning-fg);
+
+  --color-surface: var(--color-bg);
+  --color-card: var(--color-card);
+  --color-subtle: var(--color-subtle);
+  --color-line: var(--color-border);
+  --color-ink: var(--color-text);
+  --color-ink-muted: var(--color-text-secondary);
+  --color-desktop: var(--color-desktop-bg);
+
+  /* Typography */
+  --font-sans: var(--font-script, "Noto Sans Devanagari"), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Plus Jakarta Sans", -apple-system, sans-serif;
+
+  /* Soft Layered Shadows */
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.05), 0 4px 12px rgba(17, 24, 39, 0.04);
+  --shadow-elevated: 0 4px 10px rgba(17, 24, 39, 0.07), 0 12px 28px rgba(17, 24, 39, 0.09);
+  --shadow-phone: 0 12px 36px rgba(17, 24, 39, 0.14), 0 32px 64px rgba(17, 24, 39, 0.09);
+}
+
+/* Hide visible scrollbars everywhere while keeping scrolling functional */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-sans);
+  background-color: var(--color-desktop-bg);
+  color: var(--color-text);
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[dir="rtl"] body {
+  line-height: 1.6;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.overscroll-contain {
+  overscroll-behavior: contain;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Light, compositor-only transitions */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes voiceWave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-voice-bar {
+  animation: voiceWave 680ms ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  animation: shimmer 1.35s infinite;
+}
+
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-sheet-up,
+  .animate-modal-pop,
+  .animate-voice-bar,
+  .skeleton-shimmer::after {
+    animation: none !important;
+  }
+}
