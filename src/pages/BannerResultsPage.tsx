@@ -56,6 +56,7 @@ export const BannerResultsPage: React.FC = () => {
   }, [latestResults.length, draft, shopProfile, setLatestResults]);
 
   const [selectedId, setSelectedId] = useState<string>('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [previewBanner, setPreviewBanner] = useState<BannerDesign | null>(null);
   const [shareBanner, setShareBanner] = useState<BannerDesign | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -78,14 +79,18 @@ export const BannerResultsPage: React.FC = () => {
     return downloadsRemaining <= 0;
   };
 
-  const handleDownload = (banner: BannerDesign) => {
+  const handleDownload = async (banner: BannerDesign) => {
     if (isBannerDownloadLocked(banner)) {
       showToast(t('resultsLimitTitle'), 'warning');
       return;
     }
-    const ok = recordDownload(banner);
+    setDownloadingId(banner.id);
+    const ok = await recordDownload(banner);
+    setDownloadingId(null);
     if (!ok) {
-      showToast(t('resultsLimitTitle'), 'warning');
+      if (downloadsRemaining <= 0) {
+        showToast(t('resultsLimitTitle'), 'warning');
+      }
       return;
     }
     downloadBannerFile(banner);
@@ -247,6 +252,7 @@ export const BannerResultsPage: React.FC = () => {
             size="sm"
             fullWidth
             disabled={activeLocked}
+            loading={downloadingId === activeBanner.id}
             leftIcon={
               activeDownloaded ? (
                 <Check className="w-4 h-4" />
@@ -290,6 +296,7 @@ export const BannerResultsPage: React.FC = () => {
                 variant={isBannerDownloadLocked(previewBanner) ? 'outline' : 'accent'}
                 fullWidth
                 disabled={isBannerDownloadLocked(previewBanner)}
+                loading={downloadingId === previewBanner.id}
                 leftIcon={
                   isBannerDownloadLocked(previewBanner) ? (
                     <Lock className="w-4 h-4" />

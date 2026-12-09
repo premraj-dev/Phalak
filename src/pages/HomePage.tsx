@@ -7,9 +7,11 @@ import {
   ChevronRight,
   Moon,
   Plus,
+  RefreshCw,
   Sun,
   Tag,
   TrendingUp,
+  WifiOff,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { MARKETING_SUGGESTIONS } from '../mock/data';
@@ -47,6 +49,10 @@ export const HomePage: React.FC = () => {
     subscription,
     downloadsRemaining,
     creations,
+    creationsLoading,
+    creationsError,
+    refreshUserData,
+    isOffline,
     updateDraft,
     resetDraft,
     showToast,
@@ -54,15 +60,10 @@ export const HomePage: React.FC = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const [loadingRecent, setLoadingRecent] = useState(true);
+  const loadingRecent = creationsLoading;
   const [previewBanner, setPreviewBanner] = useState<BannerDesign | null>(null);
   const [festivalsSheetOpen, setFestivalsSheetOpen] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    const id = window.setTimeout(() => setLoadingRecent(false), 240);
-    return () => window.clearTimeout(id);
-  }, []);
 
   // Auto-refresh festivals when window regains focus or the calendar day changes
   useEffect(() => {
@@ -247,6 +248,18 @@ export const HomePage: React.FC = () => {
 
       {/* Scrollable Home Content */}
       <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-3 space-y-4">
+        {isOffline && (
+          <div
+            role="status"
+            className="p-3 rounded-2xl bg-warning-tint border border-warning/40 flex items-center gap-2.5"
+          >
+            <WifiOff className="w-4 h-4 text-warning shrink-0" />
+            <p className="text-xs font-semibold text-ink leading-snug">
+              {t('offlineBanner')}
+            </p>
+          </div>
+        )}
+
         {trialExpired && (
           <div
             role="alert"
@@ -527,6 +540,18 @@ export const HomePage: React.FC = () => {
               <BannerCardSkeleton compact />
               <BannerCardSkeleton compact />
             </div>
+          ) : creationsError && creations.length === 0 ? (
+            <Card subtle padding="sm" className="text-center py-4 space-y-2">
+              <p className="text-xs font-medium text-error">{creationsError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                onClick={() => refreshUserData()}
+              >
+                {t('retry')}
+              </Button>
+            </Card>
           ) : creations.length === 0 ? (
             <Card subtle padding="sm" className="text-center py-4">
               <p className="text-xs font-medium text-ink-muted">

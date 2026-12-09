@@ -16,6 +16,7 @@ import {
   Store,
   Sun,
   Upload,
+  WifiOff,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import {
@@ -33,7 +34,7 @@ import { Button } from '../components/Button';
 import { BottomSheet } from '../components/BottomSheet';
 import { LanguageSelectorSheet } from '../components/LanguageSelectorSheet';
 import { Modal } from '../components/Modal';
-import { formatIndianPhone, readFileAsDataUrl } from '../utils/fileUtils';
+import { compressLogoUnder100KB, formatIndianPhone } from '../utils/fileUtils';
 
 const INDIAN_PHONE_REGEX = /^[6-9]\d{9}$/;
 
@@ -50,6 +51,7 @@ export const ProfilePage: React.FC = () => {
     downloadsRemaining,
     logout,
     showToast,
+    isOffline,
   } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,6 +66,8 @@ export const ProfilePage: React.FC = () => {
   const [address, setAddress] = useState(activeProfile.address);
   const [tagline, setTagline] = useState(activeProfile.tagline);
   const [logoUrl, setLogoUrl] = useState<string | null>(activeProfile.logoUrl);
+  const [logoBlob, setLogoBlob] = useState<Blob | null>(null);
+  const [saving, setSaving] = useState(false);
   const [brandColor, setBrandColor] = useState(activeProfile.brandColor);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -85,18 +89,24 @@ export const ProfilePage: React.FC = () => {
     setAddress(shopProfile.address);
     setTagline(shopProfile.tagline);
     setLogoUrl(shopProfile.logoUrl);
+    setLogoBlob(null);
     setBrandColor(shopProfile.brandColor);
   }, [shopProfile]);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = await readFileAsDataUrl(file, 320);
-    setLogoUrl(url);
+    try {
+      const { blob, previewUrl } = await compressLogoUnder100KB(file);
+      setLogoBlob(blob);
+      setLogoUrl(previewUrl);
+    } catch {
+      showToast(t('logoUploadError'), 'error');
+    }
     e.target.value = '';
   };
 
-  const persistProfile = (e?: React.FormEvent) => {
+  const persistProfile = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (!shopName.trim()) nextErrors.shopName = t('setupShopNameError');
@@ -115,30 +125,38 @@ export const ProfilePage: React.FC = () => {
     }
 
     setErrors({});
-    saveShopProfile({
-      shopName: shopName.trim(),
-      category,
-      customCategory: category === 'Other' ? customCategory.trim() : undefined,
-      logoUrl,
-      productPhotos: activeProfile.productPhotos,
-      brandColor,
-      contactNumber: cleanPhone,
-      address: address.trim(),
-      preferredLanguage:
-        activeProfile.preferredLanguage === 'other' ? 'other' : language,
-      customLanguage:
-        activeProfile.preferredLanguage === 'other'
-          ? activeProfile.customLanguage
-          : undefined,
-      tagline: tagline.trim(),
-    });
-    showToast(t('profileUpdatedToast'), 'success');
+    setSaving(true);
+    const ok = await saveShopProfile(
+      {
+        shopName: shopName.trim(),
+        category,
+        customCategory: category === 'Other' ? customCategory.trim() : undefined,
+        logoUrl,
+        productPhotos: activeProfile.productPhotos,
+        brandColor,
+        contactNumber: cleanPhone,
+        address: address.trim(),
+        preferredLanguage:
+          activeProfile.preferredLanguage === 'other' ? 'other' : language,
+        customLanguage:
+          activeProfile.preferredLanguage === 'other'
+            ? activeProfile.customLanguage
+            : undefined,
+        tagline: tagline.trim(),
+      },
+      logoBlob
+    );
+    setSaving(false);
+    if (ok) {
+      setLogoBlob(null);
+      showToast(t('profileUpdatedToast'), 'success');
+    }
   };
 
-  const handleLogoutConfirm = () => {
+  const handleLogoutConfirm = async () => {
     setLogoutOpen(false);
-    logout();
-    navigate(`/${location.search}`, { replace: true });
+    await logout();
+    navigate(`/login${location.search}`, { replace: true });
   };
 
   return (
@@ -146,6 +164,15 @@ export const ProfilePage: React.FC = () => {
       <TopBar title={t('profileTitle')} />
 
       <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-3 space-y-3">
+        {isOffline && (
+          <div
+            role="status"
+            className="px-3 py-2 rounded-xl bg-warning-tint border border-warning/40 flex items-center gap-2"
+          >
+            <WifiOff className="w-4 h-4 text-warning shrink-0" />
+            <p className="text-xs font-semibold text-ink">{t('offlineBanner')}</p>
+          </div>
+        )}
         <Card padding="sm" className="p-3.5 space-y-3">
           <div className="flex items-center gap-3">
             {logoUrl ? (
@@ -309,7 +336,7 @@ export const ProfilePage: React.FC = () => {
                 onChange={(e) => setTagline(e.target.value)}
               />
 
-              <Button type="submit" variant="accent" size="sm" fullWidth>
+              <Button type="submit" variant="accent" size="sm" fullWidth loading={saving}>
                 {t('saveChanges')}
               </Button>
             </form>
@@ -375,7 +402,10 @@ export const ProfilePage: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setLogoUrl(null)}
+                      onClick={() => {
+                        setLogoUrl(null);
+                        setLogoBlob(null);
+                      }}
                       className="text-error"
                     >
                       {t('setupRemoveLogo')}
@@ -421,7 +451,13 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </div>
 
-              <Button variant="primary" size="sm" fullWidth onClick={() => persistProfile()}>
+              <Button
+                variant="primary"
+                size="sm"
+                fullWidth
+                loading={saving}
+                onClick={() => persistProfile()}
+              >
                 {t('saveChanges')}
               </Button>
             </div>

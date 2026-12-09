@@ -11,7 +11,7 @@ import { Input } from '../components/Input';
 import { Chip } from '../components/Chip';
 import { Button } from '../components/Button';
 import { LanguageSelectorSheet } from '../components/LanguageSelectorSheet';
-import { readFileAsDataUrl } from '../utils/fileUtils';
+import { compressLogoUnder100KB, readFileAsDataUrl } from '../utils/fileUtils';
 
 const INDIAN_PHONE_REGEX = /^[6-9]\d{9}$/;
 
@@ -26,6 +26,8 @@ export const BusinessSetupPage: React.FC = () => {
   const [category, setCategory] = useState<ShopCategory>(shopProfile?.category || 'Clothing');
   const [customCategory, setCustomCategory] = useState(shopProfile?.customCategory || '');
   const [logoUrl, setLogoUrl] = useState<string | null>(shopProfile?.logoUrl || null);
+  const [logoBlob, setLogoBlob] = useState<Blob | null>(null);
+  const [saving, setSaving] = useState(false);
   const [productPhotos, setProductPhotos] = useState<string[]>(
     shopProfile?.productPhotos || []
   );
@@ -54,8 +56,13 @@ export const BusinessSetupPage: React.FC = () => {
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const dataUrl = await readFileAsDataUrl(file, 320);
-    setLogoUrl(dataUrl);
+    try {
+      const { blob, previewUrl } = await compressLogoUnder100KB(file);
+      setLogoBlob(blob);
+      setLogoUrl(previewUrl);
+    } catch {
+      showToast(t('logoUploadError'), 'error');
+    }
     e.target.value = '';
   };
 
@@ -67,7 +74,7 @@ export const BusinessSetupPage: React.FC = () => {
     e.target.value = '';
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     const nextErrors: Record<string, string> = {};
     if (step === 0) {
       if (!shopName.trim()) {
@@ -106,19 +113,26 @@ export const BusinessSetupPage: React.FC = () => {
       return;
     }
 
-    saveShopProfile({
-      shopName: shopName.trim(),
-      category,
-      customCategory: category === 'Other' ? customCategory.trim() : undefined,
-      logoUrl,
-      productPhotos,
-      brandColor,
-      contactNumber: cleanPhone,
-      address: address.trim(),
-      preferredLanguage,
-      customLanguage: preferredLanguage === 'other' ? customLanguage.trim() : undefined,
-      tagline: tagline.trim(),
-    });
+    setSaving(true);
+    const ok = await saveShopProfile(
+      {
+        shopName: shopName.trim(),
+        category,
+        customCategory: category === 'Other' ? customCategory.trim() : undefined,
+        logoUrl,
+        productPhotos,
+        brandColor,
+        contactNumber: cleanPhone,
+        address: address.trim(),
+        preferredLanguage,
+        customLanguage: preferredLanguage === 'other' ? customLanguage.trim() : undefined,
+        tagline: tagline.trim(),
+      },
+      logoBlob
+    );
+    setSaving(false);
+    if (!ok) return;
+
     if (preferredLanguage !== 'other') {
       setLanguage(preferredLanguage);
     }
@@ -265,7 +279,10 @@ export const BusinessSetupPage: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setLogoUrl(null)}
+                      onClick={() => {
+                        setLogoUrl(null);
+                        setLogoBlob(null);
+                      }}
                       className="text-error"
                     >
                       {t('setupRemoveLogo')}
@@ -476,7 +493,7 @@ export const BusinessSetupPage: React.FC = () => {
             {t('back')}
           </Button>
         )}
-        <Button variant="accent" size="md" fullWidth onClick={handleNext}>
+        <Button variant="accent" size="md" fullWidth loading={saving} onClick={handleNext}>
           {step === 2 ? t('setupFinish') : t('continue')}
         </Button>
       </div>

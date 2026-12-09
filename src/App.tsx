@@ -1,7 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { AppProvider, useApp } from './store/AppContext';
 import { PhoneShell } from './components/PhoneShell';
+import { BrandLogo } from './components/BrandLogo';
 import { WelcomePage } from './pages/WelcomePage';
 import { LoginPage } from './pages/LoginPage';
 import { BusinessSetupPage } from './pages/BusinessSetupPage';
@@ -11,6 +13,34 @@ import { ProcessingPage } from './pages/ProcessingPage';
 import { BannerResultsPage } from './pages/BannerResultsPage';
 import { MyCreationsPage } from './pages/MyCreationsPage';
 import { ProfilePage } from './pages/ProfilePage';
+
+const AuthSplash: React.FC = () => {
+  const { t } = useApp();
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-4 px-6 bg-surface animate-page-enter">
+      <BrandLogo size="md" />
+      <p className="text-xs font-medium text-ink-muted text-center">
+        {t('appTagline')}
+      </p>
+      <div className="flex items-center gap-2 text-xs font-semibold text-primary mt-2">
+        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+        <span>{t('splashLoading')}</span>
+      </div>
+    </div>
+  );
+};
+
+const PublicOnlyRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated, shopProfile } = useApp();
+  const location = useLocation();
+  const isDev = new URLSearchParams(location.search).get('dev') === '1';
+
+  if (isAuthenticated && !isDev) {
+    const dest = shopProfile ? '/home' : '/setup';
+    return <Navigate to={`${dest}${location.search}`} replace />;
+  }
+  return <>{children}</>;
+};
 
 const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, shopProfile } = useApp();
@@ -28,69 +58,90 @@ const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const AppRoutes: React.FC = () => {
   const location = useLocation();
+  const { authChecking } = useApp();
+  const isDev = new URLSearchParams(location.search).get('dev') === '1';
+
   return (
     <PhoneShell>
-      <Routes>
-        <Route path="/" element={<WelcomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route
-          path="/setup"
-          element={
-            <RequireAuth>
-              <BusinessSetupPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/home"
-          element={
-            <RequireAuth>
-              <HomePage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/create"
-          element={
-            <RequireAuth>
-              <CreateBannerPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/processing"
-          element={
-            <RequireAuth>
-              <ProcessingPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/results"
-          element={
-            <RequireAuth>
-              <BannerResultsPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/creations"
-          element={
-            <RequireAuth>
-              <MyCreationsPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <RequireAuth>
-              <ProfilePage />
-            </RequireAuth>
-          }
-        />
-        <Route path="*" element={<Navigate to={`/${location.search}`} replace />} />
-      </Routes>
+      {authChecking && !isDev ? (
+        <AuthSplash />
+      ) : (
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <PublicOnlyRoute>
+                <WelcomePage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <LoginPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/setup"
+            element={
+              <RequireAuth>
+                <BusinessSetupPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/home"
+            element={
+              <RequireAuth>
+                <HomePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/create"
+            element={
+              <RequireAuth>
+                <CreateBannerPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/processing"
+            element={
+              <RequireAuth>
+                <ProcessingPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/results"
+            element={
+              <RequireAuth>
+                <BannerResultsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/creations"
+            element={
+              <RequireAuth>
+                <MyCreationsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <ProfilePage />
+              </RequireAuth>
+            }
+          />
+          <Route path="*" element={<Navigate to={`/${location.search}`} replace />} />
+        </Routes>
+      )}
     </PhoneShell>
   );
 };

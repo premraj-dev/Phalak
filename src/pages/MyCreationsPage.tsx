@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   Download,
   ImageOff,
   MessageCircle,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
@@ -16,6 +19,7 @@ import { BannerCategory, BannerDesign } from '../types';
 import { TopBar } from '../components/TopBar';
 import { Chip } from '../components/Chip';
 import { BannerCard } from '../components/BannerCard';
+import { BannerCardSkeleton } from '../components/Skeleton';
 import { EmptyState } from '../components/EmptyState';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
@@ -26,7 +30,17 @@ import { downloadBannerFile } from '../utils/fileUtils';
 type DateFilter = 'all' | 'today' | 'week' | 'month';
 
 export const MyCreationsPage: React.FC = () => {
-  const { t, language, creations, deleteCreation, showToast } = useApp();
+  const {
+    t,
+    language,
+    creations,
+    creationsLoading,
+    creationsError,
+    refreshUserData,
+    isOffline,
+    deleteCreation,
+    showToast,
+  } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -77,8 +91,9 @@ export const MyCreationsPage: React.FC = () => {
     showToast(t('creationsRedownloadToast'), 'success');
   };
 
-  const handleDelete = (banner: BannerDesign) => {
-    deleteCreation(banner.id);
+  const handleDelete = async (banner: BannerDesign) => {
+    const ok = await deleteCreation(banner.id);
+    if (!ok) return;
     setPreviewBanner(null);
     showToast(t('creationsDeletedToast'), 'info');
   };
@@ -102,7 +117,45 @@ export const MyCreationsPage: React.FC = () => {
         }
       />
 
-      {creations.length === 0 ? (
+      {isOffline && (
+        <div
+          role="status"
+          className="mx-4 mt-2.5 px-3 py-2 rounded-xl bg-warning-tint border border-warning/40 flex items-center gap-2 shrink-0"
+        >
+          <WifiOff className="w-4 h-4 text-warning shrink-0" />
+          <p className="text-xs font-semibold text-ink">{t('offlineBanner')}</p>
+        </div>
+      )}
+
+      {creationsLoading ? (
+        <main className="flex-1 min-h-0 px-4 py-3 overflow-hidden">
+          <div className="grid grid-cols-2 gap-2.5">
+            <BannerCardSkeleton compact />
+            <BannerCardSkeleton compact />
+            <BannerCardSkeleton compact />
+            <BannerCardSkeleton compact />
+          </div>
+        </main>
+      ) : creationsError && creations.length === 0 ? (
+        <main className="flex-1 min-h-0 px-4 flex items-center justify-center overflow-hidden">
+          <EmptyState
+            icon={<AlertCircle className="w-6 h-6 text-error" />}
+            title={creationsError}
+            description={isOffline ? t('offlineBanner') : ''}
+            className="w-full"
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<RefreshCw className="w-4 h-4" />}
+                onClick={() => refreshUserData()}
+              >
+                {t('retry')}
+              </Button>
+            }
+          />
+        </main>
+      ) : creations.length === 0 ? (
         <main className="flex-1 min-h-0 px-4 flex items-center justify-center overflow-hidden">
           <EmptyState
             icon={<ImageOff className="w-6 h-6" />}

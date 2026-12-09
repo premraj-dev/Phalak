@@ -27,6 +27,67 @@ export function readFileAsDataUrl(file: File, maxDim = 640): Promise<string> {
   });
 }
 
+function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), type, quality);
+  });
+}
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Failed to decode image'));
+    img.src = src;
+  });
+}
+
+/**
+ * Compresses a user-selected logo image client-side to a PNG Blob strictly under 100KB.
+ */
+export async function compressLogoUnder100KB(
+  file: File
+): Promise<{ blob: Blob; previewUrl: string }> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadImageElement(objectUrl);
+    const maxBytes = 100 * 1024;
+    const dimensions = [320, 256, 200, 160, 128, 96, 64];
+
+    for (const maxDim of dimensions) {
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round((img.width || maxDim) * scale));
+      canvas.height = Math.max(1, Math.round((img.height || maxDim) * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) break;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await canvasToBlob(canvas, 'image/png');
+      if (blob && blob.size < maxBytes) {
+        const previewUrl = canvas.toDataURL('image/png');
+        return { blob, previewUrl };
+      }
+    }
+
+    // Final ultra-compact fallback if PNG still exceeds 100KB
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const fallbackBlob = await canvasToBlob(canvas, 'image/png');
+      if (fallbackBlob) {
+        return { blob: fallbackBlob, previewUrl: canvas.toDataURL('image/png') };
+      }
+    }
+    throw new Error('Could not compress logo under 100KB');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 function escapeXml(str: string): string {
   return str
     .replace(/&/g, '&amp;')
