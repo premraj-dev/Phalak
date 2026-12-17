@@ -35,3 +35,8 @@ npm run build
 - Upgraded rendering architecture to a flexible, layer-based dynamic composition engine supporting multiple design families (Minimalist, Product-Focused, Offer-Focused, Festival-Specific, Editorial, Modern Commercial).
 - Integrated content-aware visual hierarchy, collision prevention, professional colour systems with WCAG contrast checks, and robust fact validation.
 - Verified across all 16 test presets (English, Hindi, Marathi) with successful rendering and 100% pass rates. Detailed report available in `MILESTONE_2_REPORT.md`.
+
+## Milestone 3: Professional Visual Asset and Background Engine
+- Implemented an intelligent visual asset selection and professional background generation engine under the mandatory zero-cost development policy (₹0 budget, zero paid APIs).
+- Upgraded studio-lighting vignettes, subtle textures, drop shadows, and category-specific vector illustrations.
+- Verified across all aspect ratios and test presets. Detailed report available in `MILESTONE_3_REPORT.md`.
