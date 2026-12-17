@@ -45,3 +45,11 @@ npm run build
 - Upgraded typography engine with professional font registries supporting English, Hindi (`हिन्दी`), and Marathi (`मराठी`) with correct Devanagari character and matra shaping.
 - Implemented a comprehensive quality inspection engine and bounded automated repair loops with re-render verification.
 - Verified across all test presets with 100% pass rates. Detailed report available in `MILESTONE_4_5_6_REPORT.md`.
+
+## Milestone 7: Final Engine Integration, Performance, Reliability & Free Resource Optimization
+- Completed end-to-end integration of M1–M6 into a unified generation pipeline with optimized single-request Gemini contracts, LRU canvas caching, quota exhaustion handling, and reliable fallback generation.
+- Optimized mobile memory and rendering performance under the mandatory zero-cost resource policy. Detailed report available in `MILESTONE_7_REPORT.md`.
+
+## Milestone 8: Complete Commercial-Quality Acceptance Testing & Final Bug Fixing
+- Completed comprehensive acceptance testing across expanded test datasets (clothing, grocery, restaurant, jewellery, mobile, beauty) in English, Hindi, and Marathi across all 3 aspect ratios.
+- Verified factual accuracy, multilingual typography, quality inspection, automatic error correction, and fallback reliability. Detailed reports available in `MILESTONE_8_REPORT.md` and `PHALAK_BANNER_ENGINE_FINAL_REPORT.md`.
