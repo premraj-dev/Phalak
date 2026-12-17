@@ -12,6 +12,8 @@ import {
   selectBannerMotifs,
 } from './designRules';
 import { getLibraryProductForm } from './textLibrary';
+import { selectBestVisualAsset } from './visualEngine';
+import { resolveAdvancedComposition } from './compositionEngine';
 
 export interface RenderedBannerOutput {
   blob: Blob;
@@ -2723,10 +2725,17 @@ export async function renderBannerToPng(
   const dims = getBannerDimensions(banner.size);
   const isRtl = isRtlLanguage(lang);
 
+  const visualMeta = selectBestVisualAsset(
+    banner.shopCategory,
+    banner.occasion,
+    banner.productPhotoUrl,
+    banner.requirement
+  );
+
   const [fontFamily, logoAsset, productAsset] = await Promise.all([
     ensureLanguageFontLoaded(lang),
     loadImageForCanvas(banner.shopLogoUrl),
-    loadImageForCanvas(banner.productPhotoUrl),
+    loadImageForCanvas(visualMeta.imageUrl),
   ]);
 
   const rule = resolveDesignRule(
