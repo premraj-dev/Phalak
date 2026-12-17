@@ -17,7 +17,6 @@ This document provides a side-by-side comparative evaluation between Phalak's de
 
 ---
 
-## 2. Summary of Comparative Findings
-While consumer AI image generators like ChatGPT produce visually striking illustrations, they fail standard commercial advertising requirements for Indian shopkeepers due to unreliability with exact phone numbers, pricing discounts, and Devanagari spelling. 
-
-Phalak successfully bridges this gap by combining generative AI creative direction with a strict, fact-protected canvas composition and regional typography engine.
+## 2. Status of External Comparison
+- **Phalak Outputs**: Generated and validated locally via the production banner generation pipeline.
+- **ChatGPT Comparison Images**: Pending manual generation via authorized access using the prompts provided in `CHATGPT_BENCHMARK_PROMPTS.md`.

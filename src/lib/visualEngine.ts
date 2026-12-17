@@ -37,7 +37,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&q=80',
     category: 'Clothing',
-    keywords: ['clothing', 'fashion', 'boutique', 'apparel', 'dress', 'sale'],
+    keywords: ['clothing', 'fashion', 'boutique', 'apparel', 'dress', 'sale', 'saree', 'kurti', 'shirt'],
     occasionCompatibility: ['newarrivals', 'clearance', 'wedding', 'grandopening', 'none'],
     designStyle: 'studio_product',
     orientation: 'portrait',
@@ -52,7 +52,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
     category: 'Clothing',
-    keywords: ['ethnic', 'saree', 'festival', 'wedding', 'traditional', 'diwali'],
+    keywords: ['ethnic', 'saree', 'festival', 'wedding', 'traditional', 'diwali', 'clothing'],
     occasionCompatibility: ['diwali', 'wedding', 'rakhi', 'eid', 'grandopening', 'none'],
     designStyle: 'luxury',
     orientation: 'portrait',
@@ -68,7 +68,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=80',
     category: 'Jewellery',
-    keywords: ['jewellery', 'gold', 'necklace', 'luxury', 'wedding', 'diwali', 'diadem'],
+    keywords: ['jewellery', 'gold', 'necklace', 'luxury', 'wedding', 'diwali', 'diadem', 'ornament'],
     occasionCompatibility: ['wedding', 'diwali', 'grandopening', 'none'],
     designStyle: 'luxury',
     orientation: 'square',
@@ -84,7 +84,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80',
     category: 'Restaurant',
-    keywords: ['restaurant', 'food', 'dishes', 'dining', 'dinner', 'delicious', 'feast'],
+    keywords: ['restaurant', 'food', 'dishes', 'dining', 'dinner', 'delicious', 'feast', 'thali', 'burger', 'lunch'],
     occasionCompatibility: ['grandopening', 'newarrivals', 'none'],
     designStyle: 'studio_product',
     orientation: 'landscape',
@@ -99,7 +99,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80',
     category: 'Bakery',
-    keywords: ['bakery', 'cake', 'birthday', 'pastry', 'sweet', 'dessert'],
+    keywords: ['bakery', 'cake', 'birthday', 'pastry', 'sweet', 'dessert', 'cupcake'],
     occasionCompatibility: ['birthday', 'wedding', 'newarrivals', 'none'],
     designStyle: 'studio_product',
     orientation: 'square',
@@ -115,7 +115,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80',
     category: 'Grocery',
-    keywords: ['grocery', 'vegetables', 'fresh', 'market', 'store', 'organic', 'sale'],
+    keywords: ['grocery', 'vegetables', 'fresh', 'market', 'store', 'organic', 'sale', 'supermarket', 'rice', 'wheat'],
     occasionCompatibility: ['clearance', 'grandopening', 'none'],
     designStyle: 'clean_bg',
     orientation: 'landscape',
@@ -131,7 +131,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1200&q=80',
     category: 'Mobile',
-    keywords: ['mobile', 'smartphone', 'electronics', 'gadget', 'sale', 'offer'],
+    keywords: ['mobile', 'smartphone', 'electronics', 'gadget', 'sale', 'offer', 'phone', '5g'],
     occasionCompatibility: ['clearance', 'newarrivals', 'diwali', 'grandopening', 'none'],
     designStyle: 'minimal_scene',
     orientation: 'square',
@@ -147,7 +147,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80',
     category: 'Salon',
-    keywords: ['salon', 'beauty', 'spa', 'makeup', 'haircut', 'wellness'],
+    keywords: ['salon', 'beauty', 'spa', 'makeup', 'haircut', 'wellness', 'facial'],
     occasionCompatibility: ['grandopening', 'wedding', 'none'],
     designStyle: 'studio_product',
     orientation: 'square',
@@ -163,7 +163,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=80',
     category: 'Footwear',
-    keywords: ['footwear', 'shoes', 'sneakers', 'sports', 'sale', 'fashion'],
+    keywords: ['footwear', 'shoes', 'sneakers', 'sports', 'sale', 'fashion', 'sandals'],
     occasionCompatibility: ['clearance', 'newarrivals', 'none'],
     designStyle: 'studio_product',
     orientation: 'square',
@@ -179,7 +179,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
     sourceType: 'photographic_asset',
     imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80',
     category: 'Furniture',
-    keywords: ['furniture', 'sofa', 'interior', 'home', 'decor', 'sale'],
+    keywords: ['furniture', 'sofa', 'interior', 'home', 'decor', 'sale', 'wooden'],
     occasionCompatibility: ['diwali', 'wedding', 'grandopening', 'none'],
     designStyle: 'lifestyle',
     orientation: 'landscape',
@@ -192,7 +192,7 @@ export const PHOTOGRAPHIC_ASSET_REGISTRY: VisualAssetMetadata[] = [
 ];
 
 /**
- * Visual Provider Architecture implementation
+ * Upgraded Visual Provider Architecture with Relevance Scoring and Strict Fallback Hierarchy
  */
 export function selectBestVisualAsset(
   shopCategory: ShopCategory | undefined,
@@ -221,28 +221,62 @@ export function selectBestVisualAsset(
 
   const reqLower = (requirement || '').toLowerCase();
 
-  // 2. Photographic Asset Registry matching
-  // First match by category AND occasion / keywords
-  const matchedAssets = PHOTOGRAPHIC_ASSET_REGISTRY.filter((asset) => {
-    if (shopCategory && asset.category === shopCategory) return true;
-    if (occasion && occasion !== 'none' && asset.occasionCompatibility.includes(occasion)) return true;
-    if (asset.keywords.some((kw) => reqLower.includes(kw))) return true;
-    return false;
-  });
+  // Score each candidate asset based on exact category match, keyword relevance, and occasion compatibility
+  let bestAsset: VisualAssetMetadata | null = null;
+  let highestScore = -1;
 
-  if (matchedAssets.length > 0) {
-    // Pick the most relevant
-    return matchedAssets[0];
+  for (const asset of PHOTOGRAPHIC_ASSET_REGISTRY) {
+    let score = 0;
+
+    // Exact Shop Category Match (Heavy weight)
+    if (shopCategory && asset.category === shopCategory) {
+      score += 100;
+    }
+
+    // Keyword match in requirement text
+    for (const kw of asset.keywords) {
+      if (reqLower.includes(kw)) {
+        score += 40;
+      }
+    }
+
+    // Occasion match
+    if (occasion && occasion !== 'none' && asset.occasionCompatibility.includes(occasion)) {
+      score += 30;
+    }
+
+    if (score > highestScore) {
+      highestScore = score;
+      bestAsset = asset;
+    }
   }
 
-  // Fallback to category match alone
-  if (shopCategory) {
-    const catMatch = PHOTOGRAPHIC_ASSET_REGISTRY.find((a) => a.category === shopCategory);
-    if (catMatch) return catMatch;
+  // Minimum relevance threshold. If shopCategory is specified (e.g. Grocery, Hardware) and bestAsset category doesn't match,
+  // do NOT return an irrelevant asset (like clothing for hardware). Return a procedural clean background asset instead.
+  if (bestAsset && highestScore >= 100) {
+    return bestAsset;
   }
 
-  // Default fallback photographic asset
-  return PHOTOGRAPHIC_ASSET_REGISTRY[0];
+  if (bestAsset && shopCategory && bestAsset.category === shopCategory) {
+    return bestAsset;
+  }
+
+  // If no good category match is found, DO NOT fall back to clothing. Return a clean procedural professional abstract background asset.
+  return {
+    assetId: 'procedural_clean_bg',
+    sourceType: 'procedural',
+    imageUrl: '', // Empty triggers pure procedural canvas rendering without misleading stock photos
+    category: shopCategory || 'General',
+    keywords: ['procedural', 'clean_background'],
+    occasionCompatibility: occasion ? [occasion, 'none'] : ['none'],
+    designStyle: 'clean_bg',
+    orientation: 'square',
+    aspectRatio: 1.0,
+    licence: 'Commercial-Use SIL / Open Source / Curated',
+    sourceName: 'Phalak Procedural Engine',
+    width: 1200,
+    height: 1200,
+  };
 }
 
 export interface CreativeVisualSpecification {
