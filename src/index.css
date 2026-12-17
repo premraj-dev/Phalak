@@ -2,17 +2,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --color-primary: #1E4FD8;
-  --color-primary-hover: #1740B0;
-  --color-primary-tint: #E8EEFD;
+  --color-primary: #E85D04;
+  --color-primary-hover: #C94F03;
+  --color-primary-tint: #FFF1E5;
   --color-primary-fg: #FFFFFF;
 
-  --color-accent: #FF8A00;
-  --color-accent-hover: #E67A00;
-  --color-accent-fg: #1A1A1A;
+  --color-accent: #E85D04;
+  --color-accent-hover: #C94F03;
+  --color-accent-fg: #FFFFFF;
 
-  --color-success: #12A150;
-  --color-success-tint: #E7F7EE;
+  --color-success: #16A34A;
+  --color-success-tint: #DCFCE7;
   --color-success-fg: #FFFFFF;
 
   --color-error: #DC2626;
@@ -23,13 +23,13 @@
   --color-warning-tint: #FEF3C7;
   --color-warning-fg: #1A1A1A;
 
-  --color-bg: #F7F8FC;
+  --color-bg: #FFF8F1;
   --color-card: #FFFFFF;
-  --color-subtle: #EFF2F9;
-  --color-border: #E5E7EB;
-  --color-text: #111827;
-  --color-text-secondary: #6B7280;
-  --color-desktop-bg: #E6EAF4;
+  --color-subtle: #FFF1E5;
+  --color-border: #E2E8F0;
+  --color-text: #1C2430;
+  --color-text-secondary: #64748B;
+  --color-desktop-bg: #FEEEDF;
 }
 
 .dark {

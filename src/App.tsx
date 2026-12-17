@@ -5,13 +5,18 @@ import { AppProvider, useApp } from './store/AppContext';
 import { PhoneShell } from './components/PhoneShell';
 import { BrandLogo } from './components/BrandLogo';
 import { WelcomePage } from './pages/WelcomePage';
+import { LanguageSelectionPage } from './pages/LanguageSelectionPage';
 import { LoginPage } from './pages/LoginPage';
 import { BusinessSetupPage } from './pages/BusinessSetupPage';
 import { HomePage } from './pages/HomePage';
 import { CreateBannerPage } from './pages/CreateBannerPage';
 import { ProcessingPage } from './pages/ProcessingPage';
 import { BannerResultsPage } from './pages/BannerResultsPage';
+import { BannerEditorPage } from './pages/BannerEditorPage';
 import { MyCreationsPage } from './pages/MyCreationsPage';
+import { MyShopPage } from './pages/MyShopPage';
+import { PlansPage } from './pages/PlansPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { DevGalleryPage } from './pages/DevGalleryPage';
 
@@ -77,6 +82,14 @@ const AppRoutes: React.FC = () => {
             }
           />
           <Route
+            path="/language"
+            element={
+              <PublicOnlyRoute>
+                <LanguageSelectionPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
             path="/login"
             element={
               <PublicOnlyRoute>
@@ -125,10 +138,42 @@ const AppRoutes: React.FC = () => {
             }
           />
           <Route
+            path="/editor"
+            element={
+              <RequireAuth>
+                <BannerEditorPage />
+              </RequireAuth>
+            }
+          />
+          <Route
             path="/creations"
             element={
               <RequireAuth>
                 <MyCreationsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/shop"
+            element={
+              <RequireAuth>
+                <MyShopPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/plans"
+            element={
+              <RequireAuth>
+                <PlansPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <RequireAuth>
+                <SettingsPage />
               </RequireAuth>
             }
           />
