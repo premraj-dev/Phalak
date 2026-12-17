@@ -13,14 +13,16 @@ interface WhatsAppShareSheetProps {
 }
 
 export const WhatsAppShareSheet: React.FC<WhatsAppShareSheetProps> = ({ banner, onClose }) => {
-  const { t, showToast } = useApp();
+  const { t, language, showToast } = useApp();
   const [caption, setCaption] = useState('');
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     if (!banner) return;
+    const offerLine = [banner.offerBadge, banner.priceText].filter(Boolean).join(' · ');
     setCaption(
-      `${banner.headline} — ${banner.offerBadge} (${banner.priceText})\n${banner.subheadline}\n\n${banner.shopName}\n${t('callLabel')}: +91 ${formatIndianPhone(banner.contactNumber)}${banner.address ? `\n${banner.address}` : ''}`
+      `${banner.headline}${offerLine ? ` — ${offerLine}` : ''}\n${banner.subheadline}\n\n${banner.shopName}\n${t('callLabel')}: +91 ${formatIndianPhone(banner.contactNumber)}${banner.address ? `\n${banner.address}` : ''}`
     );
     setCopied(false);
   }, [banner, t]);
@@ -38,14 +40,68 @@ export const WhatsAppShareSheet: React.FC<WhatsAppShareSheetProps> = ({ banner, 
     }
   };
 
-  const handleShareAction = (target: 'chat' | 'status') => {
-    showToast(
-      target === 'status'
-        ? `${t('resultsWhatsappStatus')} · ${t('resultsWhatsappSharedToast')}`
-        : t('resultsWhatsappSharedToast'),
-      'success'
-    );
-    onClose();
+  const openWhatsAppTextLink = () => {
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(caption)}`;
+    const a = document.createElement('a');
+    a.href = waUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const handleShareAction = async (target: 'chat' | 'status') => {
+    setSharing(true);
+    try {
+      const { getBannerPngBlob, getBannerPngFilename } = await import(
+        '../utils/fileUtils'
+      );
+      const { blob } = await getBannerPngBlob(banner, language);
+      const filename = getBannerPngFilename(banner);
+      const file = new File([blob], filename, { type: 'image/png' });
+
+      if (
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        navigator.canShare?.({ files: [file] })
+      ) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: banner.shopName,
+            text: caption,
+          });
+          showToast(
+            target === 'status'
+              ? `${t('resultsWhatsappStatus')} · ${t('resultsWhatsappSharedToast')}`
+              : t('resultsWhatsappSharedToast'),
+            'success'
+          );
+          onClose();
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
+          // Fall through to WhatsApp link fallback
+        }
+      }
+
+      openWhatsAppTextLink();
+      showToast(
+        target === 'status'
+          ? `${t('resultsWhatsappStatus')} · ${t('resultsWhatsappSharedToast')}`
+          : t('resultsWhatsappSharedToast'),
+        'success'
+      );
+      onClose();
+    } catch {
+      openWhatsAppTextLink();
+      onClose();
+    } finally {
+      setSharing(false);
+    }
   };
 
   return (
@@ -59,6 +115,7 @@ export const WhatsAppShareSheet: React.FC<WhatsAppShareSheetProps> = ({ banner, 
           <Button
             variant="success"
             fullWidth
+            loading={sharing}
             leftIcon={<MessageCircle className="w-4 h-4" />}
             onClick={() => handleShareAction('chat')}
           >
@@ -67,6 +124,7 @@ export const WhatsAppShareSheet: React.FC<WhatsAppShareSheetProps> = ({ banner, 
           <Button
             variant="outline"
             fullWidth
+            disabled={sharing}
             leftIcon={<Share2 className="w-4 h-4" />}
             onClick={() => handleShareAction('status')}
           >
@@ -76,8 +134,8 @@ export const WhatsAppShareSheet: React.FC<WhatsAppShareSheetProps> = ({ banner, 
       }
     >
       <div className="space-y-4">
-        <div className="rounded-2xl overflow-hidden border border-line">
-          <BannerArtwork banner={banner} compact forceAspect="whatsapp" />
+        <div className="rounded-2xl overflow-hidden border border-line bg-subtle flex items-center justify-center max-h-[210px]">
+          <BannerArtwork banner={banner} compact forceAspect="auto" className="max-h-[210px]" />
         </div>
 
         <div>

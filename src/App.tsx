@@ -13,6 +13,7 @@ import { ProcessingPage } from './pages/ProcessingPage';
 import { BannerResultsPage } from './pages/BannerResultsPage';
 import { MyCreationsPage } from './pages/MyCreationsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { DevGalleryPage } from './pages/DevGalleryPage';
 
 const AuthSplash: React.FC = () => {
   const { t } = useApp();
@@ -137,6 +138,16 @@ const AppRoutes: React.FC = () => {
               <RequireAuth>
                 <ProfilePage />
               </RequireAuth>
+            }
+          />
+          <Route
+            path="/gallery"
+            element={
+              isDev ? (
+                <DevGalleryPage />
+              ) : (
+                <Navigate to={`/${location.search}`} replace />
+              )
             }
           />
           <Route path="*" element={<Navigate to={`/${location.search}`} replace />} />

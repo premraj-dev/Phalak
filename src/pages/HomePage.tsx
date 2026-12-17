@@ -657,8 +657,8 @@ export const HomePage: React.FC = () => {
               <Button
                 variant="accent"
                 fullWidth
-                onClick={() => {
-                  downloadBannerFile(previewBanner);
+                onClick={async () => {
+                  await downloadBannerFile(previewBanner, language);
                   showToast(t('creationsRedownloadToast'), 'success');
                 }}
               >

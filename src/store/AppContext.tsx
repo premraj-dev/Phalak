@@ -229,7 +229,7 @@ interface AppContextValue {
   updateDraft: (patch: Partial<BannerDraft>) => void;
   resetDraft: (lang?: AppLanguage) => void;
   setLatestResults: (results: BannerDesign[]) => void;
-  recordDownload: (banner: BannerDesign) => Promise<boolean>;
+  recordDownload: (banner: BannerDesign, pngBlob?: Blob | null) => Promise<boolean>;
   deleteCreation: (id: string) => Promise<boolean>;
   showToast: (message: string, type?: ToastItem['type']) => void;
   dismissToast: (id: string) => void;
@@ -379,6 +379,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCreationsError(null);
 
       let hasShop = false;
+      let resolvedShopLogoUrl: string | null = null;
 
       const [shopRes, creationsRes, usageRes] = await Promise.allSettled([
         supabase.from('shops').select('*').eq('user_id', uid).maybeSingle(),
@@ -393,6 +394,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const { data, error } = shopRes.value;
         if (!error && data) {
           const mapped = mapShopRowToProfile(data);
+          resolvedShopLogoUrl = mapped.logoUrl;
           setShopProfile(mapped);
           setDraft((prev) => ({
             ...prev,
@@ -415,13 +417,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         } else {
           const mapped = (data || []).map((row: any) => {
             const bd = (row.banner_data || {}) as Partial<BannerDesign>;
+            const effectiveLogo = bd.shopLogoUrl || resolvedShopLogoUrl || null;
             return {
               ...bd,
               id: String(row.id),
               headline: bd.headline || row.title || '',
+              shopLogoUrl: effectiveLogo,
               createdAt:
                 row.created_at || bd.createdAt || new Date().toISOString(),
               downloaded: true,
+              renderedPngUrl:
+                !bd.shopLogoUrl && resolvedShopLogoUrl
+                  ? undefined
+                  : bd.pngStorageUrl || undefined,
             } as BannerDesign;
           });
           setCreations(mapped);
@@ -847,7 +855,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const recordDownload = useCallback(
-    async (banner: BannerDesign): Promise<boolean> => {
+    async (banner: BannerDesign, pngBlob?: Blob | null): Promise<boolean> => {
       const alreadyDownloadedSame =
         banner.downloaded ||
         subscription.downloadedBatchIds[banner.batchId] === banner.id ||
@@ -917,7 +925,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
 
-      const savedDesign: BannerDesign = { ...banner, downloaded: true };
+      // Never store bloated base64 data URLs inside creations.banner_data
+      const { renderedPngUrl: localPreviewUrl, ...designWithoutDataUrl } = banner;
+      const cleanBannerData: BannerDesign = {
+        ...designWithoutDataUrl,
+        downloaded: true,
+        renderedPngUrl:
+          localPreviewUrl && !localPreviewUrl.startsWith('data:') && !localPreviewUrl.startsWith('blob:')
+            ? localPreviewUrl
+            : banner.pngStorageUrl,
+      };
 
       const { data: inserted, error: insertError } = await supabase
         .from('creations')
@@ -928,7 +945,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             banner.category === 'other'
               ? banner.customCategory || 'other'
               : banner.category,
-          banner_data: savedDesign,
+          banner_data: cleanBannerData,
         })
         .select('id, created_at')
         .single();
@@ -937,10 +954,50 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast(translate(language, 'dataLoadError'), 'error');
       }
 
+      const creationId = inserted?.id ? String(inserted.id) : banner.id;
+      let pngStorageUrl = banner.pngStorageUrl;
+
+      // Best-effort upload to Storage bucket "creations" at ${userId}/${creationId}.png.
+      // If the bucket does not exist, skip upload gracefully and rely on banner_data re-render.
+      if (pngBlob && inserted?.id) {
+        try {
+          const storagePath = `${userId}/${creationId}.png`;
+          const { error: uploadErr } = await supabase.storage
+            .from('creations')
+            .upload(storagePath, pngBlob, {
+              contentType: 'image/png',
+              upsert: true,
+            });
+          if (!uploadErr) {
+            const { data: pub } = supabase.storage
+              .from('creations')
+              .getPublicUrl(storagePath);
+            if (pub?.publicUrl) {
+              pngStorageUrl = pub.publicUrl;
+              await supabase
+                .from('creations')
+                .update({
+                  banner_data: {
+                    ...cleanBannerData,
+                    id: creationId,
+                    pngStorageUrl,
+                    renderedPngUrl: pngStorageUrl,
+                  },
+                })
+                .eq('id', creationId);
+            }
+          }
+        } catch {
+          // Skip storage upload cleanly if bucket is missing or unavailable
+        }
+      }
+
       const persistedBanner: BannerDesign = {
-        ...savedDesign,
-        id: inserted?.id ? String(inserted.id) : savedDesign.id,
-        createdAt: inserted?.created_at || savedDesign.createdAt,
+        ...cleanBannerData,
+        id: creationId,
+        createdAt: inserted?.created_at || banner.createdAt,
+        pngStorageUrl,
+        renderedPngUrl: localPreviewUrl || pngStorageUrl,
       };
 
       setLatestResults((prev) =>

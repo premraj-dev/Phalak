@@ -628,18 +628,18 @@ function extractHeadlineAndSub(
   }
 
   const fallbackHeaders: Record<BannerCategory, { h: string; s: string }> = {
-    special_offers: { h: 'Grand Special Offer', s: 'Handpicked deals waiting at our store' },
-    discounts: { h: 'Super Saver Sale', s: 'Unbeatable prices across bestsellers' },
-    new_arrivals: { h: 'Fresh Stock Arrived', s: 'Come explore the latest collection first' },
-    festivals: { h: 'Festive Celebration Sale', s: 'Warm wishes & joyous offers for your family' },
-    product_promotions: { h: 'Featured Bestseller', s: 'Quality trusted by our neighbourhood' },
-    general_announcements: { h: 'Important Store Update', s: 'Thank you for supporting your local shop' },
-    grand_opening: { h: 'Grand Opening Celebration', s: 'Join us for inaugural offers & gifts' },
-    combo_offer: { h: 'Value Combo Offer', s: 'Save more when you buy together' },
-    clearance_sale: { h: 'Mega Clearance Sale', s: 'Limited stock at lowest prices' },
-    thank_you: { h: 'Thank You Customers!', s: 'Grateful for your trust & continued support' },
+    special_offers: { h: 'Special Offer', s: 'Explore today’s store deals' },
+    discounts: { h: 'Super Saver Sale', s: 'Discounts across store items' },
+    new_arrivals: { h: 'Fresh Stock Arrived', s: 'Explore the latest collection' },
+    festivals: { h: 'Festive Celebration Sale', s: 'Warm festive wishes from our store' },
+    product_promotions: { h: 'Featured Collection', s: 'Explore our featured picks' },
+    general_announcements: { h: 'Important Store Update', s: 'Store announcement for customers' },
+    grand_opening: { h: 'Grand Opening Celebration', s: 'Join us for our store opening' },
+    combo_offer: { h: 'Value Combo Offer', s: 'Save when you buy together' },
+    clearance_sale: { h: 'Clearance Sale', s: 'While stock lasts' },
+    thank_you: { h: 'Thank You Customers!', s: 'We appreciate your visit' },
     closing_notice: { h: 'Store Timing Update', s: 'Please check our updated schedule' },
-    other: { h: 'Special Store Update', s: 'Visit our shop today for best deals' },
+    other: { h: 'Store Update', s: 'Visit our store' },
   };
   return { headline: fallbackHeaders[category].h, subheadline: fallbackHeaders[category].s };
 }

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Download,
   Flag,
+  Info,
   Lock,
   Maximize2,
   MessageCircle,
@@ -13,16 +14,34 @@ import {
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { DEFAULT_RETURNING_SHOP, generateMockBannerPair } from '../mock/data';
-import { BannerDesign } from '../types';
+import { AppLanguage, BannerDesign } from '../types';
 import { TopBar } from '../components/TopBar';
 import { BannerArtwork } from '../components/BannerArtwork';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { BottomSheet } from '../components/BottomSheet';
 import { WhatsAppShareSheet } from '../components/WhatsAppShareSheet';
-import { downloadBannerFile } from '../utils/fileUtils';
+import {
+  getBannerPngBlob,
+  getBannerPngFilename,
+  triggerBlobDownload,
+} from '../utils/fileUtils';
 import { getBannerSizeLabel } from '../i18n';
 import { Input } from '../components/Input';
+
+const FALLBACK_LOCAL_NOTE: Record<AppLanguage, string> = {
+  en: 'Quick offline layout',
+  hi: 'क्विक ऑफ़लाइन लेआउट',
+  mr: 'क्विक ऑफलाइन लेआउट',
+  bn: 'কুইক অফলাইন লেআউট',
+  ta: 'விரைவு ஆஃப்லைன் வடிவமைப்பு',
+  te: 'క్విక్ ఆఫ్‌లైన్ లేఅవుట్',
+  gu: 'ક્વિક ઓફલાઇન લેઆઉટ',
+  kn: 'ಕ್ವಿಕ್ ಆಫ್‌ಲೈನ್ ಲೇಔಟ್',
+  ml: 'ക്വിക്ക് ഓഫ്‌ലൈൻ ലേഔട്ട്',
+  pa: 'ਕੁਇੱਕ ਆਫ਼ਲਾਈਨ ਲੇਆਉਟ',
+  ur: 'فوری آف لائن لے آؤٹ',
+};
 
 export const BannerResultsPage: React.FC = () => {
   const {
@@ -85,16 +104,22 @@ export const BannerResultsPage: React.FC = () => {
       return;
     }
     setDownloadingId(banner.id);
-    const ok = await recordDownload(banner);
-    setDownloadingId(null);
-    if (!ok) {
-      if (downloadsRemaining <= 0) {
-        showToast(t('resultsLimitTitle'), 'warning');
+    try {
+      const { blob } = await getBannerPngBlob(banner, language);
+      const ok = await recordDownload(banner, blob);
+      if (!ok) {
+        if (downloadsRemaining <= 0) {
+          showToast(t('resultsLimitTitle'), 'warning');
+        }
+        return;
       }
-      return;
+      triggerBlobDownload(blob, getBannerPngFilename(banner));
+      showToast(t('resultsDownloadSuccess'), 'success');
+    } catch {
+      showToast(t('downloadRecordError'), 'error');
+    } finally {
+      setDownloadingId(null);
     }
-    downloadBannerFile(banner);
-    showToast(t('resultsDownloadSuccess'), 'success');
   };
 
   const reportReasons = [
@@ -164,9 +189,17 @@ export const BannerResultsPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-success px-0.5">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{t('resultsSubtitle')}</span>
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-success min-w-0">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t('resultsSubtitle')}</span>
+            </div>
+            {activeBanner?.usedFallback && (
+              <span className="shrink-0 text-[10px] font-medium text-ink-muted inline-flex items-center gap-1">
+                <Info className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{FALLBACK_LOCAL_NOTE[language]}</span>
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -222,9 +255,9 @@ export const BannerResultsPage: React.FC = () => {
             aria-label={t('resultsPreview')}
             className={`relative group rounded-[20px] overflow-hidden shadow-[var(--shadow-elevated)] border border-line cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               activeBanner.size === 'story'
-                ? 'h-full max-h-[340px] sm:max-h-[440px] aspect-[9/14] max-w-full'
+                ? 'h-full max-h-[340px] sm:max-h-[440px] aspect-[9/16] max-w-full'
                 : activeBanner.size === 'whatsapp'
-                ? 'w-full max-w-[360px] aspect-[16/10] max-h-full'
+                ? 'h-full max-h-[330px] sm:max-h-[420px] aspect-[4/5] max-w-full'
                 : 'h-full max-h-[300px] sm:max-h-[360px] aspect-square max-w-full'
             }`}
           >

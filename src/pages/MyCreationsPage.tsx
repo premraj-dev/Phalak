@@ -86,8 +86,8 @@ export const MyCreationsPage: React.FC = () => {
     setCategoryFilter('all');
   };
 
-  const handleRedownload = (banner: BannerDesign) => {
-    downloadBannerFile(banner);
+  const handleRedownload = async (banner: BannerDesign) => {
+    await downloadBannerFile(banner, language);
     showToast(t('creationsRedownloadToast'), 'success');
   };
 

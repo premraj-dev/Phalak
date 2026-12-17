@@ -1,8 +1,22 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, AlertTriangle, RefreshCw, ServerCrash } from 'lucide-react';
 import { useApp } from '../store/AppContext';
-import { DEFAULT_RETURNING_SHOP, generateMockBannerPair } from '../mock/data';
+import { DEFAULT_RETURNING_SHOP } from '../mock/data';
+import {
+  assembleBannerPair,
+  generateBannerVariants,
+  resolveBannerLanguage,
+} from '../lib/generateBanner';
+import { getUpcomingFestivals } from '../data/festivals';
+import { buildRequirementFromSelections } from '../lib/requirementBuilder';
+import { mapCategoryToFallbackOccasion } from '../lib/designRules';
+import { renderBannerToPng } from '../lib/renderBanner';
+import {
+  buildPureLibraryCopyForBanner,
+  validateAndRepairBanner,
+  validateBanner,
+} from '../lib/validateBanner';
 import { StepItem, VerticalStepper } from '../components/Stepper';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
@@ -10,9 +24,16 @@ import { BrandLogo } from '../components/BrandLogo';
 
 type AutoPhase = 's1' | 's2' | 's3' | 's3_correct' | 's4' | 'done';
 
+const waitMs = (ms: number) =>
+  new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+
 export const ProcessingPage: React.FC = () => {
   const {
     t,
+    language,
+    demoMode,
     draft,
     shopProfile,
     setLatestResults,
@@ -22,14 +43,11 @@ export const ProcessingPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [simulateCorrection, setSimulateCorrection] = useState<boolean>(() => Math.random() < 0.55);
   const [phase, setPhase] = useState<AutoPhase>('s1');
   const [runKey, setRunKey] = useState(0);
-  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
-    timersRef.current.forEach((id) => window.clearTimeout(id));
-    timersRef.current = [];
+    let cancelled = false;
 
     if (processingOverride === 'generating') {
       setPhase('s2');
@@ -48,67 +66,165 @@ export const ProcessingPage: React.FC = () => {
       return;
     }
 
-    setPhase('s1');
-    const shouldCorrect = simulateCorrection;
+    const runPipeline = async () => {
+      setPhase('s1');
+      await waitMs(260);
+      if (cancelled) return;
 
-    const schedule = (ms: number, fn: () => void) => {
-      const id = window.setTimeout(fn, ms);
-      timersRef.current.push(id);
+      const profile = shopProfile || DEFAULT_RETURNING_SHOP;
+      const trimmedReq = draft.requirement.trim();
+      const resolvedLang = resolveBannerLanguage(draft.language, language);
+
+      let effectiveDraft = draft;
+      if (!trimmedReq) {
+        const nearestFestival = getUpcomingFestivals(new Date())[0] || null;
+        const zeroBuilt = buildRequirementFromSelections({
+          purpose: nearestFestival ? 'festival' : null,
+          nearestFestival,
+          offerChip: null,
+          selectedProductLabels: [],
+          lang: resolvedLang,
+          shopCategory: profile.category,
+          customShopCategory: profile.customCategory,
+        });
+        effectiveDraft = {
+          ...draft,
+          requirement: zeroBuilt.requirement,
+          category: zeroBuilt.category,
+          occasion: zeroBuilt.occasion,
+          zeroInputGreeting: true,
+          selectedProducts: [],
+        };
+      }
+
+      const categoryValue =
+        effectiveDraft.category === 'other' && effectiveDraft.customCategory?.trim()
+          ? effectiveDraft.customCategory.trim()
+          : effectiveDraft.category;
+
+      const languageValue =
+        effectiveDraft.language === 'other' && effectiveDraft.customLanguage?.trim()
+          ? effectiveDraft.customLanguage.trim()
+          : effectiveDraft.language;
+
+      const occasionHint =
+        effectiveDraft.occasion ||
+        mapCategoryToFallbackOccasion(effectiveDraft.category, effectiveDraft.requirement);
+
+      // Stage 2: Generation (sends ONLY requirement, category, language)
+      setPhase('s2');
+      const genResult = await generateBannerVariants(
+        {
+          requirement: effectiveDraft.requirement,
+          category: categoryValue,
+          language: languageValue,
+        },
+        {
+          demoMode,
+          occasionHint,
+          zeroInputGreeting: effectiveDraft.zeroInputGreeting,
+          selectedProducts: effectiveDraft.selectedProducts,
+          headlineHint: effectiveDraft.headlineHint || effectiveDraft.festivalName,
+          hasMoreInfo: effectiveDraft.hasMoreInfo,
+        }
+      );
+      if (cancelled) return;
+
+      if (genResult.quotaExceeded) {
+        setProcessingOverride('quota_exceeded');
+        return;
+      }
+
+      // Stage 3: Client-side HTML Canvas PNG rendering + copy/fact validation
+      setPhase('s3');
+      const assembledPair = assembleBannerPair(
+        genResult.variants,
+        effectiveDraft,
+        profile
+      );
+      const fallbackLang = resolveBannerLanguage(language, 'en');
+
+      const renderedOutputs = await Promise.all(
+        assembledPair.map((banner) =>
+          renderBannerToPng(banner, fallbackLang).catch(() => null)
+        )
+      );
+      if (cancelled) return;
+
+      const finalPair = await Promise.all(
+        assembledPair.map(async (banner, idx) => {
+          const variantIndex: 0 | 1 = idx === 0 ? 0 : 1;
+          const initialRender = renderedOutputs[idx];
+          const checked = validateAndRepairBanner(
+            banner,
+            variantIndex,
+            initialRender?.renderedAllText
+          );
+
+          let chosenBanner = checked.banner;
+          let chosenRender = initialRender;
+
+          if (checked.repaired || !checked.validation.valid) {
+            chosenRender = await renderBannerToPng(chosenBanner, fallbackLang).catch(
+              () => initialRender
+            );
+            const postCheck = validateBanner(
+              chosenBanner,
+              chosenRender?.renderedAllText
+            );
+            if (!postCheck.valid) {
+              chosenBanner = buildPureLibraryCopyForBanner(
+                chosenBanner,
+                variantIndex
+              );
+              chosenRender = await renderBannerToPng(chosenBanner, fallbackLang).catch(
+                () => chosenRender
+              );
+            }
+          }
+
+          return {
+            ...chosenBanner,
+            renderedPngUrl: chosenRender?.dataUrl || chosenBanner.renderedPngUrl,
+            usedFallback: genResult.source === 'fallback',
+          };
+        })
+      );
+      if (cancelled) return;
+
+      // Stage 4: Finalizing results
+      setPhase('s4');
+      setLatestResults(finalPair);
+      await waitMs(240);
+      if (cancelled) return;
+
+      setPhase('done');
+      navigate(`/results${location.search}`, { replace: true });
     };
 
-    schedule(850, () => setPhase('s2'));
-    schedule(2100, () => setPhase('s3'));
-
-    if (shouldCorrect) {
-      schedule(3250, () => setPhase('s3_correct'));
-      schedule(4750, () => setPhase('s4'));
-      schedule(5650, () => {
-        const profile = shopProfile || DEFAULT_RETURNING_SHOP;
-        const effectiveDraft = {
-          ...draft,
-          requirement:
-            draft.requirement.trim() ||
-            'Weekend Special Offer! Flat 25% off on bestsellers starting ₹499.',
-        };
-        const pair = generateMockBannerPair(effectiveDraft, profile);
-        setLatestResults(pair);
-        setPhase('done');
-        navigate(`/results${location.search}`, { replace: true });
-      });
-    } else {
-      schedule(3300, () => setPhase('s4'));
-      schedule(4250, () => {
-        const profile = shopProfile || DEFAULT_RETURNING_SHOP;
-        const effectiveDraft = {
-          ...draft,
-          requirement:
-            draft.requirement.trim() ||
-            'Weekend Special Offer! Flat 25% off on bestsellers starting ₹499.',
-        };
-        const pair = generateMockBannerPair(effectiveDraft, profile);
-        setLatestResults(pair);
-        setPhase('done');
-        navigate(`/results${location.search}`, { replace: true });
-      });
-    }
+    runPipeline().catch(() => {
+      if (!cancelled) {
+        setProcessingOverride('failure');
+      }
+    });
 
     return () => {
-      timersRef.current.forEach((id) => window.clearTimeout(id));
+      cancelled = true;
     };
   }, [
     processingOverride,
     runKey,
-    simulateCorrection,
+    demoMode,
+    language,
     draft,
     shopProfile,
     setLatestResults,
+    setProcessingOverride,
     navigate,
     location.search,
   ]);
 
-  const showCorrectionRow =
-    processingOverride === 'correcting' ||
-    (processingOverride === 'auto' && simulateCorrection && (phase === 's3_correct' || phase === 's4' || phase === 'done'));
+  const showCorrectionRow = processingOverride === 'correcting';
 
   const steps: StepItem[] = useMemo(() => {
     const order: AutoPhase[] = ['s1', 's2', 's3', 's3_correct', 's4', 'done'];
@@ -184,7 +300,7 @@ export const ProcessingPage: React.FC = () => {
       : phase === 's2'
       ? 48
       : phase === 's3'
-      ? 72
+      ? 76
       : phase === 's3_correct'
       ? 80
       : phase === 's4'
@@ -193,7 +309,6 @@ export const ProcessingPage: React.FC = () => {
 
   const handleRetry = () => {
     setProcessingOverride('auto');
-    setSimulateCorrection(Math.random() < 0.5);
     setRunKey((k) => k + 1);
   };
 

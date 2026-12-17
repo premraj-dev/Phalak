@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BannerDesign } from '../types';
 import { Phone, MapPin } from 'lucide-react';
 import { formatIndianPhone } from '../utils/fileUtils';
+import { useApp } from '../store/AppContext';
+import { getCachedRenderedBanner, renderBannerToPng } from '../lib/renderBanner';
 
 interface BannerArtworkProps {
   banner: BannerDesign;
@@ -93,15 +95,99 @@ export const BannerArtwork: React.FC<BannerArtworkProps> = ({
   forceAspect = 'auto',
   className = '',
 }) => {
+  const { language, shopProfile } = useApp();
+  const isWelcomeSample = banner.id.startsWith('welcome-');
+  const resolvedLogoUrl = banner.shopLogoUrl || shopProfile?.logoUrl || null;
+  const effectiveBanner = useMemo<BannerDesign>(
+    () =>
+      !isWelcomeSample && !banner.shopLogoUrl && resolvedLogoUrl
+        ? {
+            ...banner,
+            shopLogoUrl: resolvedLogoUrl,
+            renderedPngUrl: undefined,
+            pngStorageUrl: undefined,
+          }
+        : banner,
+    [banner, isWelcomeSample, resolvedLogoUrl]
+  );
+
+  const [pngSrc, setPngSrc] = useState<string | null>(() => {
+    if (isWelcomeSample) return null;
+    if (effectiveBanner.renderedPngUrl) return effectiveBanner.renderedPngUrl;
+    if (effectiveBanner.pngStorageUrl) return effectiveBanner.pngStorageUrl;
+    const cached = getCachedRenderedBanner(effectiveBanner, language);
+    return cached?.dataUrl || null;
+  });
+  const [storageFailed, setStorageFailed] = useState(false);
+
+  useEffect(() => {
+    if (isWelcomeSample) {
+      setPngSrc(null);
+      return;
+    }
+
+    const directUrl =
+      effectiveBanner.renderedPngUrl ||
+      (!storageFailed ? effectiveBanner.pngStorageUrl : undefined);
+    if (directUrl) {
+      setPngSrc(directUrl);
+      return;
+    }
+
+    const cached = getCachedRenderedBanner(effectiveBanner, language);
+    if (cached) {
+      setPngSrc(cached.dataUrl);
+      return;
+    }
+
+    let cancelled = false;
+    renderBannerToPng(effectiveBanner, language)
+      .then((res) => {
+        if (!cancelled) setPngSrc(res.dataUrl);
+      })
+      .catch(() => {
+        // Keep lightweight fallback artwork if canvas fails
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [effectiveBanner, language, isWelcomeSample, storageFailed]);
+
   const aspectKey = forceAspect === 'auto' ? banner.size : forceAspect;
   const aspectClass =
     aspectKey === 'story'
-      ? 'aspect-[9/14]'
+      ? isWelcomeSample
+        ? 'aspect-[9/14]'
+        : 'aspect-[9/16]'
       : aspectKey === 'whatsapp'
-      ? 'aspect-[16/10]'
+      ? isWelcomeSample
+        ? 'aspect-[16/10]'
+        : 'aspect-[4/5]'
       : aspectKey === 'card'
       ? 'aspect-[4/3]'
       : 'aspect-square';
+
+  if (pngSrc) {
+    return (
+      <div className={`relative w-full overflow-hidden select-none bg-subtle ${aspectClass} ${className}`}>
+        <img
+          src={pngSrc}
+          alt={banner.headline || banner.shopName}
+          referrerPolicy="no-referrer"
+          onError={() => {
+            if (banner.pngStorageUrl && pngSrc === banner.pngStorageUrl && !storageFailed) {
+              setStorageFailed(true);
+              setPngSrc(null);
+            }
+          }}
+          className={`w-full h-full ${
+            aspectKey === 'card' ? 'object-cover' : 'object-contain'
+          }`}
+        />
+      </div>
+    );
+  }
 
   const isLight = banner.themeStyle === 'light';
   const isWarm = banner.themeStyle === 'warm';
