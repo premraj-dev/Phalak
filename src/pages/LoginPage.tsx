@@ -498,7 +498,7 @@ export const LoginPage: React.FC = () => {
       />
 
       <form onSubmit={handlePinSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 px-4 pt-3 pb-2 flex flex-col justify-start gap-3 overflow-y-auto">
+        <div className="flex-1 min-h-0 px-4 pt-3 pb-6 flex flex-col justify-start gap-3 overflow-y-auto">
           {isOffline && (
             <div
               role="status"
@@ -522,24 +522,6 @@ export const LoginPage: React.FC = () => {
               </p>
             </div>
           )}
-
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary-tint text-primary flex items-center justify-center shrink-0">
-              {pinMode === 'create' ? (
-                <Lock className="w-5 h-5" aria-hidden="true" />
-              ) : (
-                <Smartphone className="w-5 h-5" aria-hidden="true" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-[18px] font-extrabold tracking-tight text-ink leading-tight">
-                {pinMode === 'create' ? t('loginCreatePinTitle') : t('loginTitle')}
-              </h2>
-              <p className="text-[12px] text-ink-muted mt-0.5 leading-snug">
-                {pinMode === 'create' ? t('loginCreatePinSub') : t('loginExistingPinSub')}
-              </p>
-            </div>
-          </div>
 
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-subtle shrink-0">
             <button
@@ -593,7 +575,7 @@ export const LoginPage: React.FC = () => {
               </span>
             }
             suffix={
-              <span className="text-xs font-medium text-ink-muted tabular-nums pe-1" dir="ltr">
+              <span className="text-xs font-medium text-ink-muted tabular-nums pe-1.5" dir="ltr">
                 {phone.length}/10
               </span>
             }
@@ -619,7 +601,7 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 onClick={() => setShowPin((s) => !s)}
                 aria-label={showPin ? t('loginHidePin') : t('loginShowPin')}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer me-1"
               >
                 {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -647,7 +629,7 @@ export const LoginPage: React.FC = () => {
                   type="button"
                   onClick={() => setShowConfirmPin((s) => !s)}
                   aria-label={showConfirmPin ? t('loginHidePin') : t('loginShowPin')}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer me-1"
                 >
                   {showConfirmPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -677,7 +659,7 @@ export const LoginPage: React.FC = () => {
           )}
         </div>
 
-        <div className="shrink-0 px-4 pt-2 pb-3 pb-safe space-y-2 bg-surface border-t border-line/60">
+        <div className="shrink-0 px-4 pt-3 pb-safe space-y-3 bg-surface border-t border-line/60">
           <Button
             type="submit"
             variant="accent"
@@ -687,14 +669,14 @@ export const LoginPage: React.FC = () => {
           >
             {pinMode === 'create' ? t('loginCreateBtn') : t('loginBtn')}
           </Button>
-          <div className="flex items-center justify-between gap-2 px-1">
-            <p className="text-[10px] text-ink-muted leading-snug truncate">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between px-1">
+            <p className="text-[10px] text-ink-muted leading-snug">
               {t('loginTermsNote')}
             </p>
             <button
               type="button"
               onClick={() => setDemoMode(true)}
-              className="text-[11px] font-semibold text-primary hover:underline shrink-0 cursor-pointer"
+              className="text-[11px] font-semibold text-primary hover:underline self-start sm:self-auto cursor-pointer shrink-0"
             >
               {t('loginDemoModeToggle')}
             </button>
